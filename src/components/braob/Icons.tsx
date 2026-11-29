@@ -141,7 +141,7 @@ export function Icon({
 }
 // Set to true once the real logo file exists at public/images/braob-logo.png.
 // Until then the built-in vector logo below is shown instead of a broken image.
-const HAS_UPLOADED_LOGO = false
+const HAS_UPLOADED_LOGO = true
 
 export function Logo({ light = false, supplied = false }: { light?: boolean; supplied?: boolean }) {
   if (supplied && HAS_UPLOADED_LOGO) {
@@ -150,8 +150,8 @@ export function Logo({ light = false, supplied = false }: { light?: boolean; sup
         <Image
           src="/images/braob-logo.png"
           alt="BRAOB — Build · Innovate · Grow"
-          width={2032}
-          height={520}
+          width={1925}
+          height={447}
           decoding="async"
         />
       </span>

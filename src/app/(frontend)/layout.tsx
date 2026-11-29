@@ -10,7 +10,7 @@ const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
   'BRAOB (PTY) LTD — Maintaining properties. Improving spaces. Delivering quality.'
-const favicon = makeSiteSettings.icons?.icon ?? '/favicon.svg'
+const favicon = makeSiteSettings.icons?.icon ?? '/favicon.png'
 const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(makeSiteSettings.analytics?.googleAnalyticsId)
 
