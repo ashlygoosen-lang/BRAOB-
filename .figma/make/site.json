@@ -1,0 +1,10 @@
+{
+  "description": "Connects residential and commercial clients with BRAOB’s property maintenance services through online quotes, customer and employee portals, and business management tools.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

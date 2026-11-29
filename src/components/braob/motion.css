@@ -1,0 +1,475 @@
+/* BRAOB motion language: deliberate entrances, quiet depth, responsive feedback. */
+:root {
+  --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-quick: 220ms;
+  --motion-medium: 500ms;
+}
+@supports (view-transition-name: braob-page) {
+  .page-stage,
+  .portal-content {
+    view-transition-name: braob-page;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-old(braob-page) {
+    animation: braob-page-out 200ms ease-out both;
+  }
+  ::view-transition-new(braob-page) {
+    animation: braob-enter 480ms var(--ease-out-premium) both;
+  }
+  ::view-transition-group(braob-page) {
+    animation-duration: 480ms;
+  }
+}
+@keyframes braob-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes braob-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes braob-line {
+  from {
+    transform: translateY(105%);
+    opacity: 0.15;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes braob-image {
+  from {
+    transform: scale(1.065);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes braob-menu {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes braob-drawer {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes braob-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes braob-bar {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes braob-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes braob-scroll-image {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 9%;
+  }
+}
+
+/* Route entrances never obscure the persistent navigation or delay interaction. */
+.page-stage > .inner-hero,
+.page-stage > .service-hero article,
+.page-stage > .quote-section > .center-heading,
+.page-stage > .legal,
+.login-panel,
+.portal-heading {
+  animation: braob-enter 700ms var(--ease-out-premium) both;
+}
+.hero-photo {
+  animation: braob-image 2200ms var(--ease-out-premium) both;
+}
+.hero-content .hero-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  color: inherit;
+}
+.hero-content .hero-line-accent {
+  color: var(--sage);
+}
+.hero-line > span {
+  display: inline-block;
+  animation: braob-line 1150ms var(--ease-out-premium) 160ms both;
+}
+.hero-line:nth-of-type(2) > span {
+  animation-delay: 310ms;
+}
+.hero-line:nth-of-type(3) > span {
+  animation-delay: 460ms;
+}
+.hero-eyebrow {
+  animation: braob-enter 850ms var(--ease-out-premium) 80ms both;
+}
+.hero-content > p {
+  animation: braob-enter 1000ms var(--ease-out-premium) 550ms both;
+}
+.hero-buttons {
+  animation: braob-enter 1000ms var(--ease-out-premium) 700ms both;
+}
+.hero-footnote,
+.hero-bottom,
+.image-caption {
+  animation: braob-enter 1000ms var(--ease-out-premium) 850ms both;
+}
+.btn {
+  position: relative;
+  transition:
+    background var(--motion-quick),
+    color var(--motion-quick),
+    border-color var(--motion-quick),
+    box-shadow 350ms,
+    transform 350ms var(--ease-out-premium),
+    translate 350ms var(--ease-out-premium);
+}
+.btn > svg,
+.text-link > svg,
+.circle-arrow,
+.service-icon > svg,
+.industry-preview button > div > svg,
+.more-services svg {
+  transition:
+    transform 450ms var(--ease-out-premium),
+    background 300ms,
+    color 300ms;
+}
+.btn:hover:not(:disabled) > svg,
+.text-link:hover > svg {
+  transform: translateX(3px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+.btn:disabled > svg {
+  transform: none;
+}
+.hero-buttons .btn,
+.cta-buttons .btn {
+  translate: var(--magnet-x, 0px) var(--magnet-y, 0px);
+}
+.main-nav > button:after,
+.dropdown-wrap > button:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  width: 100%;
+  height: 1px;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 350ms var(--ease-out-premium);
+}
+.main-nav > button.active:after,
+.main-nav > button:hover:after,
+.dropdown-wrap > button:hover:after,
+.dropdown-wrap > button.active:after {
+  width: 100%;
+  transform: scaleX(1);
+}
+.dropdown-wrap > button > svg {
+  transition: rotate 300ms var(--ease-out-premium);
+}
+.dropdown-wrap > button[aria-expanded='true'] > svg {
+  rotate: 180deg;
+}
+.mega-menu {
+  transform-origin: top center;
+  animation: braob-menu 350ms var(--ease-out-premium) both;
+}
+.mega-grid > button:hover .icon-tile {
+  background: var(--sage);
+}
+.mega-grid > button > svg {
+  transition: translate 300ms var(--ease-out-premium);
+}
+.mega-grid > button:hover > svg {
+  translate: 3px 0;
+}
+.service-card,
+.project-card,
+.stat-card,
+.industry-preview > button {
+  transition:
+    transform 550ms var(--ease-out-premium),
+    box-shadow 550ms,
+    border-color 300ms;
+}
+.service-image > img,
+.project-image > img,
+.industry-preview img {
+  transition:
+    transform 1000ms var(--ease-out-premium),
+    filter 600ms;
+}
+.intro-visual > img {
+  transition: transform 1200ms var(--ease-out-premium);
+}
+.icon-tile {
+  transition:
+    background 300ms,
+    color 300ms;
+}
+.field input,
+.field textarea,
+.field select {
+  transition:
+    border-color 220ms,
+    box-shadow 220ms,
+    background 220ms;
+}
+.selection {
+  transition:
+    border-color 250ms,
+    background 250ms,
+    box-shadow 250ms;
+}
+.selection:hover {
+  border-color: var(--secondary);
+}
+.selection.selected {
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.selection input {
+  transition: scale 200ms var(--ease-out-premium);
+}
+.selection input:checked {
+  scale: 1.08;
+}
+.quote-step > span {
+  transition:
+    color 300ms,
+    background 300ms,
+    border-color 300ms;
+}
+.quote-step-content {
+  animation: braob-enter 450ms var(--ease-out-premium) both;
+}
+.quote-form:has(button[type='submit']:disabled),
+.quote-form:has(.form-actions .btn:disabled) {
+  cursor: default;
+}
+.quote-form:has(.review) .form-actions .btn:disabled:before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: braob-spin 800ms linear infinite;
+}
+.success-icon {
+  animation: braob-menu 650ms var(--ease-out-premium) both;
+}
+.success-icon svg {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 0;
+  animation: braob-check 700ms var(--ease-out-premium) 200ms both;
+}
+@keyframes braob-check {
+  from {
+    stroke-dashoffset: 30;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.modal-overlay {
+  animation: braob-backdrop 220ms ease-out both;
+}
+.modal {
+  transform-origin: 50% 60%;
+  animation: braob-menu 450ms var(--ease-out-premium) both;
+}
+.notice,
+.message-bubble.own,
+.file-row {
+  animation: braob-enter 350ms var(--ease-out-premium) both;
+}
+.filter-row button,
+.role-tabs button,
+.portal-sidebar nav button {
+  transition:
+    background 250ms,
+    color 250ms,
+    box-shadow 300ms,
+    border-color 250ms;
+}
+.project-grid > .project-card {
+  animation: braob-enter 650ms var(--ease-out-premium) both;
+}
+.project-grid > .project-card:nth-child(2) {
+  animation-delay: 70ms;
+}
+.project-grid > .project-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+.bar-chart > div > span {
+  transform-origin: bottom;
+  animation: braob-bar 1100ms var(--ease-out-premium) both;
+}
+.bar-chart > div:nth-child(2n) > span {
+  animation-delay: 100ms;
+}
+.progress-bar > span {
+  transition: width 700ms var(--ease-out-premium);
+}
+.animated-stat {
+  font-variant-numeric: tabular-nums;
+}
+.activity-row,
+.appointment,
+tbody tr {
+  transition: background 250ms;
+}
+.activity-row:hover,
+.appointment:hover,
+tbody tr:hover {
+  background: #f6f7f380;
+}
+.social-links > *:hover {
+  transform: translateY(-3px);
+  background: #ffffff12;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .circle-arrow {
+    background: var(--green);
+    color: #fff;
+    transform: rotate(8deg);
+  }
+  .service-card:hover .service-icon > svg {
+    transform: rotate(-6deg) scale(1.1);
+  }
+  .industry-preview > button:hover > div > svg {
+    transform: translate(3px, -3px);
+  }
+  .more-services > button:hover svg:last-child {
+    transform: translate(2px, -2px);
+  }
+  .intro-visual:hover > img {
+    transform: scale(1.025);
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 25px #174d3808;
+  }
+}
+/* Native scroll timelines avoid scroll listeners and continuous JS work. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 981px) {
+    .hero-photo {
+      animation:
+        braob-image 2200ms var(--ease-out-premium) both,
+        braob-scroll-image linear both;
+      animation-timeline: auto, view();
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+  }
+}
+@media (max-width: 980px) {
+  .main-nav.mobile-open {
+    animation: braob-drawer 400ms var(--ease-out-premium) both;
+  }
+  .main-nav > button:after,
+  .dropdown-wrap > button:after {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .hero-photo {
+    animation-duration: 1500ms;
+  }
+  .hero-line > span {
+    animation-duration: 800ms;
+  }
+  .hero-line:nth-of-type(2) > span {
+    animation-delay: 230ms;
+  }
+  .hero-line:nth-of-type(3) > span {
+    animation-delay: 300ms;
+  }
+  .hero-content > p {
+    animation-delay: 360ms;
+  }
+  .hero-buttons {
+    animation-delay: 460ms;
+  }
+  .hero-footnote,
+  .hero-bottom,
+  .image-caption {
+    animation-delay: 560ms;
+  }
+  .service-card:hover,
+  .btn:hover:not(:disabled) {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-buttons .btn,
+  .cta-buttons .btn {
+    translate: none;
+  }
+}
