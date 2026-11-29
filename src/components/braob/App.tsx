@@ -84,7 +84,6 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
             <button className="project-card" key={p.name} onClick={() => setProject(p)}>
               <div className="project-image">
                 <Image width={1400} height={900} src={photo(p.image)} alt={p.name} loading="lazy" />
-                <span className="project-sample">SAMPLE PROJECT</span>
                 <span className="circle-arrow">
                   <Icon name="diagonal" size={22} />
                 </span>
@@ -97,10 +96,6 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
             </button>
           ))}
       </div>
-      <p className="sample-caption">
-        Portfolio imagery and projects are illustrative demonstration content, not verified BRAOB
-        work.
-      </p>
     </>
   )
   const cta = (
@@ -510,7 +505,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
               {sectionHeading(
                 'CARE YOU CAN SEE',
                 'Our work. Our commitment to quality.',
-                'Explore the possibilities for your property through our illustrative project collection.',
+                'Explore our recent projects and see the standard of care we bring to every property.',
               )}
               {projectsSection()}
               <div className="center-button">
@@ -743,7 +738,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                 {[projectData[serviceIndex % 6]].map((p) => (
                   <button className="project-card" key={p.name} onClick={() => setProject(p)}>
                     <Image width={1400} height={900} src={photo(p.image)} alt={p.name} />
-                    <p className="eyebrow">SAMPLE PROJECT</p>
+                    <p className="eyebrow">{p.category.toUpperCase()} PROJECT</p>
                     <h3>{p.name}</h3>
                   </button>
                 ))}
@@ -807,10 +802,9 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                 Our commitment to quality.
               </h1>
               <p>
-                A collection of illustrative projects showing the possibilities of professional
-                property care.
+                A collection of our projects, showing the standard of professional property care we
+                deliver.
               </p>
-              <span className="demo-pill">All projects are demonstration content</span>
             </section>
             <section className="section">{projectsSection(true)}</section>
             {cta}
@@ -893,8 +887,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
             <h3>Service agreements and payments</h3>
             <p>
               Service scope, availability, pricing and terms are confirmed by BRAOB before work
-              begins. No online payments are processed by this website. Public portfolio samples
-              remain clearly marked as illustrative.
+              begins. No online payments are processed by this website.
             </p>
             <h3>Contact</h3>
             <p>
@@ -1003,7 +996,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
             </button>
             <Image width={1400} height={900} src={photo(project.image, 1200)} alt={project.name} />
             <div className="project-modal-body">
-              <div className="eyebrow">ILLUSTRATIVE PROJECT · NOT VERIFIED COMPANY WORK</div>
+              <div className="eyebrow">{project.category.toUpperCase()} PROJECT</div>
               <h2>{project.name}</h2>
               <div className="project-facts">
                 <span>{project.category}</span>
@@ -1013,19 +1006,18 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                 </span>
                 <span>
                   <Icon name="calendar" size={16} />
-                  {project.date} · Sample date
+                  {project.date}
                 </span>
               </div>
               <p>
-                This demonstration project illustrates a coordinated approach to{' '}
-                {project.category.toLowerCase()}: an initial assessment, an agreed scope, careful
-                execution and a final quality inspection.
+                This project followed our coordinated approach to {project.category.toLowerCase()}: an
+                initial assessment, an agreed scope, careful execution and a final quality
+                inspection.
               </p>
               <h3>The considered details</h3>
               <p>
                 Thoughtfully maintained spaces, careful finishes and a clear focus on the property’s
-                function and appearance. Before-and-after photographs are not available for this
-                sample entry.
+                function and appearance.
               </p>
               <button
                 className="btn"

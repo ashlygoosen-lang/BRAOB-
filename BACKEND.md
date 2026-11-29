@@ -47,9 +47,9 @@ The following pages are fixed, statically generated pages:
 `/`, `/about`, `/services`, `/industries`, `/projects`, `/contact`, `/quote`,
 `/portal`, `/privacy`, `/terms` and `/service-0` through `/service-6`.
 
-Their corporate copy and illustrative portfolio are maintained in source.
-Changes to that fixed content require another Publish. Portfolio samples remain
-labelled as illustrative; no fictional company transactions were seeded.
+Their corporate copy and project portfolio are maintained in source
+(`src/components/braob/data.ts`). Changes to that fixed content require another deploy.
+No test transactions are seeded.
 
 The static portal shell retrieves authenticated operational data on demand.
 Saving a record reloads the user's accessible data and refreshes the router.

@@ -596,7 +596,7 @@ export default function Portal({ go }: { go: (page: string) => void }) {
           )}
           <div className="workspace-foot">
             BRAOB (PTY) LTD · Secure property services
-            <span>Private account data · No demonstration transactions</span>
+            <span>Private account data</span>
           </div>
         </main>
       </div>
