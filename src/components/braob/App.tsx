@@ -1,5 +1,5 @@
 'use client'
-import Image from 'next/image'
+import Image from './SafeImage'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Icon, Logo } from './Icons'
@@ -227,7 +227,8 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                 height={900}
                 className="hero-photo"
                 preload
-                src="/images/property.png"
+                sizes="100vw"
+                src={photo('photo-1600585154340-be6161a56a0c', 1920)}
                 alt="Contemporary South African home surrounded by immaculate landscaped gardens"
               />
               <div className="hero-shade" />
@@ -448,7 +449,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                       height={900}
                       src={
                         i === 0
-                          ? '/images/property.png'
+                          ? photo('photo-1600585154340-be6161a56a0c')
                           : photo(
                               [
                                 '',
@@ -537,7 +538,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
               <Image
                 width={1400}
                 height={900}
-                src="/images/property.png"
+                src={photo('photo-1600566753086-00f18fb6b3ea', 1400)}
                 alt="Modern property with beautifully maintained grounds"
               />
               <div>
@@ -768,7 +769,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                   <Image
                     width={1400}
                     height={900}
-                    src={i === 0 ? '/images/property.png' : photo(projectData[i % 6].image)}
+                    src={i === 0 ? photo('photo-1600585154340-be6161a56a0c') : photo(projectData[i % 6].image)}
                     alt={x}
                     loading="lazy"
                   />
