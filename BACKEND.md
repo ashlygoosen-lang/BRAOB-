@@ -91,3 +91,10 @@ The backend is a standard Payload 4 + Postgres setup (the Figma-hosted content A
 3. Add a **Volume** mounted at `/data` and set `UPLOAD_DIR=/data/uploads` so customer documents survive redeploys.
 4. Deploy, then open `/admin` straight away to create the first staff account (registration is open until one exists).
 5. Schema changes ship as committed migrations (`src/migrations`), applied automatically on boot in production. After editing a collection run `pnpm payload migrate:create <name>` and commit the result.
+
+## Acceptance testing
+
+`tests/acceptance.mjs` runs 80 end-to-end checks against a production build on an **empty** database:
+public pages, staff bootstrap, customer sign-up/sign-in, enquiry → quotation → job → invoice → payment,
+the portal's own server actions (approve/decline quote, job progress, properties, bookings, messages, profile),
+private document upload/download, and cross-account isolation. Do not run it against the live database.

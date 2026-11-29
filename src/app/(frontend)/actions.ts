@@ -2,6 +2,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { appAuth } from '@/lib/app-auth'
+// Record ids are numbers on Postgres; ids coming back from the client may be either.
 const string = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 export async function submitEnquiry(input: Record<string, unknown>) {
   try {
@@ -114,7 +115,7 @@ export async function saveRecord(input: Record<string, unknown>) {
       })
     } else if (
       collection === 'quotations' &&
-      typeof input.id === 'string' &&
+      (typeof input.id === 'string' || typeof input.id === 'number') &&
       ['Approved', 'Declined'].includes(String(input.decision))
     ) {
       await payload.update({
@@ -126,7 +127,7 @@ export async function saveRecord(input: Record<string, unknown>) {
       })
     } else if (
       collection === 'jobs' &&
-      typeof input.id === 'string' &&
+      (typeof input.id === 'string' || typeof input.id === 'number') &&
       ['Scheduled', 'In progress', 'Quality inspection', 'Completed'].includes(String(input.status))
     ) {
       await payload.update({

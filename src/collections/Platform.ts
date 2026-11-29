@@ -43,13 +43,15 @@ const status = (options: string[], defaultValue: string): Field => ({
 })
 const customerOnly = async (value: unknown, req: PayloadRequest) => {
   if (!value) return
-  const id =
-    typeof value === 'string'
-      ? value
-      : typeof value === 'object' && value && 'id' in value && typeof value.id === 'string'
-        ? value.id
-        : null
-  if (!id) throw new Error('Invalid customer relationship.')
+  // Record ids are numbers on Postgres (strings on other adapters) — accept either.
+  const isId = (v: unknown): v is string | number =>
+    (typeof v === 'string' && v.length > 0) || (typeof v === 'number' && Number.isFinite(v))
+  const id = isId(value)
+    ? value
+    : typeof value === 'object' && value && 'id' in value && isId(value.id)
+      ? value.id
+      : null
+  if (id === null) throw new Error('Invalid customer relationship.')
   const user = await req.payload.findByID({
     collection: 'users',
     id,

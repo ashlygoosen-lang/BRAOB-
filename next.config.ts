@@ -24,7 +24,6 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(dirname),
   },
-  output: 'standalone',
   images: {
     loader: 'custom',
     loaderFile: './figma-image-loader.ts',

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { workspace, saveRecord, uploadDocument } from '@/app/(frontend)/actions'
 import { Icon, Logo } from './Icons'
 type Doc = {
-  id: string
+  id: string | number
   title?: string
   reference?: string
   status?: string
@@ -12,7 +12,7 @@ type Doc = {
   [key: string]: unknown
 }
 type Account = {
-  id: string
+  id: string | number
   name: string
   role?: string | null
   email: string
