@@ -11,6 +11,7 @@ import { Admins } from './collections/Admins'
 import { Media } from './collections/Media'
 import { Folders } from './collections/Folders'
 import { Tags } from './collections/Tags'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -20,9 +21,11 @@ export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },
-    // Applies schema changes automatically on boot. Safe for first deploy;
-    // switch to committed migrations (`pnpm payload migrate`) for strict change control.
-    push: process.env.PAYLOAD_DB_PUSH !== 'false',
+    // Development: schema is pushed automatically. Production: committed migrations in
+    // src/migrations run on boot. After changing a collection, run
+    // `pnpm payload migrate:create <name>` and commit the generated files.
+    push: process.env.NODE_ENV !== 'production',
+    prodMigrations: migrations,
   }),
   editor: lexicalEditor(),
   upload: { transformers: [sharpTransformer()] },

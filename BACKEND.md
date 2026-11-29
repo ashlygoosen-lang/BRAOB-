@@ -90,4 +90,4 @@ The backend is a standard Payload 4 + Postgres setup (the Figma-hosted content A
    `NEXT_PUBLIC_SITE_URL=https://<your-domain>` (inlined at build time, so set it before deploying).
 3. Add a **Volume** mounted at `/data` and set `UPLOAD_DIR=/data/uploads` so customer documents survive redeploys.
 4. Deploy, then open `/admin` straight away to create the first staff account (registration is open until one exists).
-5. The schema is applied automatically on boot (`PAYLOAD_DB_PUSH`); set it to `false` and use migrations once real data exists.
+5. Schema changes ship as committed migrations (`src/migrations`), applied automatically on boot in production. After editing a collection run `pnpm payload migrate:create <name>` and commit the result.
