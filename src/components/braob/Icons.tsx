@@ -139,8 +139,12 @@ export function Icon({
     </svg>
   )
 }
+// Set to true once the real logo file exists at public/images/braob-logo.png.
+// Until then the built-in vector logo below is shown instead of a broken image.
+const HAS_UPLOADED_LOGO = false
+
 export function Logo({ light = false, supplied = false }: { light?: boolean; supplied?: boolean }) {
-  if (supplied) {
+  if (supplied && HAS_UPLOADED_LOGO) {
     return (
       <span className={`brand-uploaded ${light ? 'brand-uploaded-light' : ''}`}>
         <Image
