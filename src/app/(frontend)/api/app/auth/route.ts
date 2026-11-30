@@ -24,8 +24,13 @@ export async function POST(request: Request) {
     if (data.action === 'signup') {
       if (typeof data.name !== 'string' || data.name.trim().length < 2 || data.name.length > 200)
         return Response.json({ error: 'Please enter your name.' }, { status: 400 })
+      if (data.acceptTerms !== true)
+        return Response.json(
+          { error: 'Please accept the Terms of Use and Privacy Policy to create an account.' },
+          { status: 400 },
+        )
       const payload = await getPayload({ config })
-      await payload.create({
+      const created = await payload.create({
         collection: 'users',
         overrideAccess: false,
         data: {
@@ -33,6 +38,13 @@ export async function POST(request: Request) {
           password: data.password,
           name: data.name.trim(),
         },
+      })
+      // Keep proof of when the customer accepted the terms (staff-only field).
+      await payload.update({
+        collection: 'users',
+        id: created.id,
+        overrideAccess: true,
+        data: { termsAcceptedAt: new Date().toISOString() },
       })
     } else if (data.action !== 'login')
       return Response.json({ error: 'Invalid action.' }, { status: 400 })

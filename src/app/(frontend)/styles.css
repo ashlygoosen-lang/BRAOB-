@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -15,7 +14,7 @@
   body {
     color: #202824;
     background: #fff;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
     font-size: 17px;
     -webkit-font-smoothing: antialiased;
   }
@@ -23,7 +22,7 @@
   h2,
   h3,
   h4 {
-    font-family: 'Manrope', sans-serif;
+    font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
     font-weight: 700;
   }
   h1 {
@@ -258,7 +257,7 @@
   color: #fff;
   border: 1px solid var(--green);
   padding: 16px 22px;
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
   border-radius: 5px;
@@ -589,7 +588,7 @@
   box-shadow: 0 7px 20px #174d381a;
 }
 .image-label > div {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
   font-weight: 600;
   font-size: 18px;
 }
@@ -774,7 +773,7 @@
 }
 .more-services > button span {
   flex: 1;
-  font-family: 'Manrope', sans-serif;
+  font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
   font-size: 15px;
   font-weight: 600;
 }
@@ -4703,4 +4702,172 @@ td {
   .modal-actions {
     display: none !important;
   }
+}
+
+/* ---------- Legal documents ---------- */
+.legal-doc {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.legal-doc h1 {
+  margin-bottom: 6px;
+}
+.legal-updated {
+  color: #5b6a62;
+  font-size: 15px;
+  margin: 0 0 18px;
+}
+.legal-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.legal-switch a {
+  padding: 8px 14px;
+  border: 1px solid #cfdcd4;
+  border-radius: 999px;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.legal-switch a.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.legal-intro {
+  font-size: 18px;
+  line-height: 1.65;
+}
+.legal-doc a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal-switch a {
+  text-decoration: none;
+}
+.legal-actions {
+  margin: 14px 0;
+}
+.legal-actions button {
+  border: 1px solid var(--green);
+  background: #fff;
+  color: var(--green);
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.legal-toc {
+  background: #f3f7f4;
+  border: 1px solid #dbe6df;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin: 18px 0 8px;
+}
+.legal-toc summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--green);
+}
+.legal-toc ol {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 28px;
+  font-size: 15px;
+}
+.legal-toc li {
+  break-inside: avoid;
+  padding: 3px 0;
+}
+.legal-section {
+  scroll-margin-top: 90px;
+  padding-top: 8px;
+}
+.legal-section h2 {
+  font-size: 22px;
+  margin: 28px 0 10px;
+  color: var(--green);
+}
+.legal-section p,
+.legal-section li {
+  line-height: 1.7;
+}
+.legal-section ul {
+  margin: 8px 0 12px 22px;
+  list-style: disc;
+}
+.legal-note {
+  background: #fff7e0;
+  border-left: 5px solid #d4a017;
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-weight: 600;
+}
+.legal-table-wrap {
+  overflow-x: auto;
+}
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 14px;
+  font-size: 16px;
+}
+.legal-table th,
+.legal-table td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #dbe6df;
+  padding: 10px 12px;
+}
+.legal-table th {
+  width: 34%;
+  background: #f3f7f4;
+  color: var(--green);
+}
+@media (max-width: 720px) {
+  .legal-toc ol {
+    columns: 1;
+  }
+  .legal-table th,
+  .legal-table td {
+    display: block;
+    width: 100%;
+  }
+}
+@media print {
+  .site-header,
+  .site-footer,
+  .legal-actions,
+  .legal-switch {
+    display: none !important;
+  }
+  .legal-doc {
+    max-width: none;
+    padding: 0;
+  }
+}
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.pay-box {
+  margin: 18px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid #cfdcd4;
+  border-radius: 12px;
+  background: #f3f7f4;
+  display: grid;
+  gap: 8px;
+}
+.pay-box small {
+  color: #4a5a52;
+  line-height: 1.5;
 }

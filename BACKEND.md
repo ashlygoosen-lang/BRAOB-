@@ -92,9 +92,38 @@ The backend is a standard Payload 4 + Postgres setup (the Figma-hosted content A
 4. Deploy, then open `/admin` straight away to create the first staff account (registration is open until one exists).
 5. Schema changes ship as committed migrations (`src/migrations`), applied automatically on boot in production. After editing a collection run `pnpm payload migrate:create <name>` and commit the result.
 
+## Online payments (PayFast)
+
+Customers pay invoices from the portal ("Pay securely online with PayFast"). Flow:
+
+1. The portal calls `startInvoicePayment`, which checks the invoice belongs to the signed-in customer and
+   computes the **balance owing from the database** (never from the browser), then returns a signed PayFast form.
+2. The browser posts that form to PayFast's hosted payment page. Card details never reach BRAOB.
+3. PayFast calls `POST /api/payfast/notify`. The notification is accepted only after all four checks PayFast
+   documents pass: valid **signature**, **source** is a PayFast server, **amount** is within the balance owing,
+   and PayFast **confirms** the transaction server-to-server. A `Payment` record is then created (idempotent on
+   `providerReference`) and the invoice is set to **Paid** once payments cover the amount.
+
+Settings (Railway → Variables): `PAYFAST_SANDBOX` (default `true`), `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`,
+`PAYFAST_PASSPHRASE`. Sandbox uses PayFast's public test merchant when no credentials are set.
+
+**Going live:** create/verify your PayFast merchant account, then set `PAYFAST_SANDBOX=false`, your merchant id and key,
+and a passphrase (the same one saved in the PayFast dashboard under Integration). Live payments stay disabled until
+all three are present. `NEXT_PUBLIC_SITE_URL` must be the public https address (PayFast must be able to reach
+`/api/payfast/notify`). Run one small real payment and confirm the invoice flips to Paid before announcing it.
+
+## Legal pages
+
+Terms of Use and Service, Privacy Policy (POPIA), Refund and Cancellation Policy, Cookie Notice, PAIA Information
+Manual and the Legal Notice (ECTA s43) live in `src/legal/` and read supplier details from `src/lib/company.ts`,
+which are filled from the `NEXT_PUBLIC_COMPANY_*` / `NEXT_PUBLIC_INFO_OFFICER_*` variables. These are drafts prepared
+for review by an attorney; complete the company details (registration number, VAT number if registered, directors,
+email, full physical address, Information Officer) and register the Information Officer with the Information Regulator
+before launch.
+
 ## Acceptance testing
 
-`tests/acceptance.mjs` runs 80 end-to-end checks against a production build on an **empty** database:
+`tests/acceptance.mjs` runs 108 end-to-end checks (and `tests/payfast.test.mjs` 15 unit tests for the payment logic) against a production build on an **empty** database:
 public pages, staff bootstrap, customer sign-up/sign-in, enquiry → quotation → job → invoice → payment,
 the portal's own server actions (approve/decline quote, job progress, properties, bookings, messages, profile),
 private document upload/download, and cross-account isolation. Do not run it against the live database.

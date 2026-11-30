@@ -1,5 +1,8 @@
 'use client'
 import Image from './SafeImage'
+import LegalDocument from './LegalDocument'
+import { company } from '@/lib/company'
+import { isLegalSlug, legalNav } from '@/legal'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Icon, Logo } from './Icons'
@@ -852,7 +855,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                   </span>
                   <span>
                     <small>FIND US</small>
-                    <strong>68 Lawrence Road</strong>
+                    <strong>{company.address}</strong>
                   </span>
                 </div>
                 <div className="contact-item">
@@ -861,7 +864,13 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
                   </span>
                   <span>
                     <small>EMAIL</small>
-                    <strong>To be confirmed</strong>
+                    <strong>
+                      {company.email ? (
+                        <a href={`mailto:${company.email}`}>{company.email}</a>
+                      ) : (
+                        'Use the enquiry form'
+                      )}
+                    </strong>
                   </span>
                 </div>
                 <p className="demo-note">Submit your enquiry securely, or telephone our team.</p>
@@ -870,35 +879,7 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
             </section>
           </>
         )}
-        {(page === 'privacy' || page === 'terms') && (
-          <section className="section legal">
-            <div className="eyebrow">BRAOB (PTY) LTD</div>
-            <h1>{page === 'privacy' ? 'Privacy notice' : 'Terms & conditions'}</h1>
-            <p>
-              BRAOB stores the information you submit to respond to enquiries and manage requested
-              property services.
-            </p>
-            <h3>{page === 'privacy' ? 'Your information' : 'Using our services'}</h3>
-            <p>
-              Contact details, property information and supporting files are stored securely and
-              accessible only to authorised staff and the relevant account holder. Please provide
-              only information needed for your service request.
-            </p>
-            <h3>Service agreements and payments</h3>
-            <p>
-              Service scope, availability, pricing and terms are confirmed by BRAOB before work
-              begins. No online payments are processed by this website.
-            </p>
-            <h3>Contact</h3>
-            <p>
-              For real service enquiries, call BRAOB (PTY) LTD on 076 552 0236. Business address: 68
-              Lawrence Road. The company email address is to be confirmed.
-            </p>
-            <p className="demo-note">
-              Production privacy and service terms should be reviewed and approved before launch.
-            </p>
-          </section>
-        )}
+        {isLegalSlug(page) && <LegalDocument slug={page} go={go} />}
       </main>
       <footer className="site-footer">
         <div className="footer-main">
@@ -957,12 +938,19 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
             </a>
             <span>
               <Icon name="pin" size={16} />
-              68 Lawrence Road
+              {company.address}
             </span>
-            <span>
-              <Icon name="mail" size={16} />
-              Email: To be confirmed
-            </span>
+            {company.email ? (
+              <a href={`mailto:${company.email}`}>
+                <Icon name="mail" size={16} />
+                {company.email}
+              </a>
+            ) : (
+              <button onClick={() => go('contact')}>
+                <Icon name="mail" size={16} />
+                Send us an enquiry
+              </button>
+            )}
             <button className="footer-quote" onClick={() => go('quote')}>
               Request a Quotation <Icon name="diagonal" size={16} />
             </button>
@@ -972,8 +960,13 @@ export default function App({ initialPage = 'home' }: { initialPage?: string }) 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} BRAOB (PTY) LTD. All rights reserved.</span>
           <span>
-            <button onClick={() => go('privacy')}>Privacy Policy</button>
-            <button onClick={() => go('terms')}>Terms & Conditions</button>
+            <span className="footer-legal">
+              {legalNav().map((n) => (
+                <button key={n.slug} onClick={() => go(n.slug)}>
+                  {n.label}
+                </button>
+              ))}
+            </span>
             <span className="footer-country">SOUTH AFRICAN. PROPERTY PROUD.</span>
           </span>
         </div>

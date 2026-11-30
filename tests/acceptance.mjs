@@ -33,23 +33,23 @@ const admin = r.json?.token
 r = await call('/api/admins/first-register', { method: 'POST', body: { email: `evil${stamp}@braob.test`, password: pw, 'confirm-password': pw } })
 ok('second first-register is refused (no open admin signup)', r.status >= 400, r.status)
 // --- customers via app auth
-r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', email: `a${stamp}@x.test`, password: pw, name: 'Customer A' } })
+r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', acceptTerms: true, email: `a${stamp}@x.test`, password: pw, name: 'Customer A' } })
 ok('customer A signs up and gets session cookie', r.status === 200 && r.json?.user?.role === 'customer' && !!r.session, r.status + r.text.slice(0, 120))
 const A = { id: r.json?.user?.id, cookie: r.session }
 const secureFlag = r.setCookie.some(c => /app-session/.test(c) && /Secure/i.test(c)) && r.setCookie.some(c => /HttpOnly/i.test(c))
 ok('session cookie is HttpOnly + Secure in production', secureFlag, r.setCookie.join(' | '))
-r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', email: `b${stamp}@x.test`, password: pw, name: 'Customer B' } })
+r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', acceptTerms: true, email: `b${stamp}@x.test`, password: pw, name: 'Customer B' } })
 const B = { id: r.json?.user?.id, cookie: r.session }
 ok('customer B signs up', !!B.cookie, r.status)
-r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', email: `a${stamp}@x.test`, password: pw, name: 'Dup' } })
+r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', acceptTerms: true, email: `a${stamp}@x.test`, password: pw, name: 'Dup' } })
 ok('duplicate email signup rejected', r.status === 400, r.status)
 r = await call('/api/app/auth', { method: 'POST', body: { action: 'login', email: `a${stamp}@x.test`, password: 'wrong-password-123' } })
 ok('wrong password rejected', r.status === 400, r.status)
 r = await call('/api/app/auth', { method: 'POST', body: { action: 'login', email: `a${stamp}@x.test`, password: pw }, origin: false })
 ok('cross-origin / missing-origin auth refused (403)', r.status === 403, r.status)
-r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', email: `s${stamp}@x.test`, password: 'short', name: 'Shorty' } })
+r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', acceptTerms: true, email: `s${stamp}@x.test`, password: 'short', name: 'Shorty' } })
 ok('password under 10 chars rejected', r.status === 400, r.status)
-r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', email: `r${stamp}@x.test`, password: pw, name: 'Roleplay', role: 'employee' } })
+r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', acceptTerms: true, email: `r${stamp}@x.test`, password: pw, name: 'Roleplay', role: 'employee' } })
 let roleCheck = await call(`/api/users?where[email][equals]=r${stamp}@x.test`, { token: admin })
 ok('signup cannot self-assign employee role', roleCheck.json?.docs?.[0]?.role === 'customer', JSON.stringify(roleCheck.json?.docs?.[0]?.role))
 // --- staff creates employee
@@ -171,6 +171,51 @@ x = await action('saveRecord', [{ collection: 'messages', body: 'Hello BRAOB' }]
 x = await action('saveRecord', [{ collection: 'profile', name: 'Customer A Renamed', telephone: '0821112222' }], A.cookie); ok('portal updates profile', x.val?.ok === true, x.text.slice(0, 200))
 x = await action('saveRecord', [{ collection: 'invoices', id: iid, status: 'Paid' }], A.cookie); ok('customer cannot mark invoices paid', !!x.val?.error, x.text.slice(0, 120))
 x = await action('saveRecord', [{ collection: 'properties', title: 'X', address: 'Y' }], undefined); ok('saving while signed out is refused', !!x.val?.error)
+
+// --- legal pages
+const legalExpect = { '/terms': ['Terms of Use and Service', 'PayFast', 'Consumer Protection Act'], '/privacy': ['Privacy Policy', 'POPIA', 'Information Regulator', 'PayFast'], '/refunds': ['Refund and Cancellation Policy', 'seven (7) days', 'section 44'], '/cookies': ['Cookie Notice', 'app-session'], '/paia': ['PAIA Information Manual', 'section 51'], '/legal-notice': ['Legal Notice and Supplier Information', 'Registration number', 'Address for service'] }
+for (const [path, needles] of Object.entries(legalExpect)) {
+  const pg = await call(path); ok(`legal page ${path} renders with required content`, pg.status === 200 && needles.every((n) => pg.text.includes(n)), pg.status + ' missing: ' + needles.filter((n) => !pg.text.includes(n)).join(', '))
+}
+r = await call('/privacy'); ok('no leftover placeholder text on legal pages', !/To be confirmed|lorem|TODO|\[insert/i.test(r.text))
+r = await call('/'); ok('site makes no request to Google Fonts', !/fonts\.googleapis|fonts\.gstatic/.test(r.text))
+// --- terms acceptance at sign-up
+r = await call('/api/app/auth', { method: 'POST', body: { action: 'signup', email: `noterms${stamp}@x.test`, password: pw, name: 'No Terms' } })
+ok('sign-up without accepting terms is refused', r.status === 400, r.status)
+r = await call(`/api/users?where[email][equals]=a${stamp}@x.test`, { token: admin })
+ok('acceptance time recorded for customer A', !!r.json?.docs?.[0]?.termsAcceptedAt, JSON.stringify(r.json?.docs?.[0]?.termsAcceptedAt))
+r = await call(`/api/users/${A.id}`, { method: 'PATCH', token: A.token, body: { termsAcceptedAt: '2000-01-01T00:00:00.000Z' } })
+r = await call(`/api/users/${A.id}`, { token: admin }); ok('customer cannot rewrite their acceptance record', !String(r.json?.termsAcceptedAt).startsWith('2000'), r.json?.termsAcceptedAt)
+
+// --- PayFast checkout (server action) and notification endpoint
+import { createHash } from 'node:crypto'
+const enc = (v) => encodeURIComponent(v).replace(/%20/g, '+').replace(/[!'()*~]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+x = await action('workspace', [], A.cookie); ok('workspace reports online payments enabled (sandbox)', x.val?.pay?.enabled === true && x.val?.pay?.sandbox === true, JSON.stringify(x.val?.pay))
+x = await action('startInvoicePayment', [iid], A.cookie)
+const co = x.val?.checkout; const f = Object.fromEntries((co?.fields || []).map((q) => [q.name, q.value]))
+ok('customer gets a signed PayFast checkout for their invoice', x.val?.ok === true && co?.action === 'https://sandbox.payfast.co.za/eng/process' && f.merchant_id === '10000100', x.text.slice(0, 200))
+ok('checkout amount is the balance owing from the database (1725.00 - 862.50 paid)', f.amount === '862.50', f.amount)
+ok('checkout carries invoice id, notify/return/cancel URLs', f.custom_int1 === String(iid) && f.notify_url === `${BASE}/api/payfast/notify` && f.return_url.endsWith('/portal?payment=success') && f.cancel_url.endsWith('/portal?payment=cancelled'), JSON.stringify(f))
+const body = (co?.fields || []).filter((q) => q.name !== 'signature').map((q) => `${q.name}=${enc(q.value)}`).join('&')
+ok('checkout signature is valid', f.signature === createHash('md5').update(body).digest('hex'))
+x = await action('startInvoicePayment', [iid, 'ignored-extra-arg'], A.cookie)
+x = await action('startInvoicePayment', [iid], B.cookie); ok("customer B cannot pay (or see) A's invoice", !!x.val?.error && !x.val?.checkout, x.text.slice(0, 120))
+x = await action('startInvoicePayment', [iid], E.cookie); ok('employee accounts cannot start payments', !!x.val?.error && !x.val?.checkout)
+x = await action('startInvoicePayment', [iid], undefined); ok('signed-out visitors cannot start payments', !!x.val?.error && !x.val?.checkout)
+x = await action('startInvoicePayment', [987654], A.cookie); ok('unknown invoice id refused', !!x.val?.error && !x.val?.checkout)
+x = await action('startInvoicePayment', ['1 OR 1=1'], A.cookie); ok('non-numeric invoice id refused', !!x.val?.error && !x.val?.checkout)
+// notification endpoint must reject anything that is not a verified PayFast notification
+const forged = { m_payment_id: 'X', pf_payment_id: '999', payment_status: 'COMPLETE', amount_gross: '862.50', custom_int1: String(iid), merchant_id: '10000100' }
+const forgedBody = Object.entries(forged).map(([k, v]) => `${k}=${enc(v)}`).join('&')
+const sig = createHash('md5').update(forgedBody).digest('hex')
+const notify = (b, h = {}) => fetch(BASE + '/api/payfast/notify', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...h }, body: b })
+let nr = await notify(`${forgedBody}&signature=${sig}`); ok('forged notification with a valid signature from a non-PayFast source is rejected', nr.status === 400, nr.status)
+nr = await notify(`${forgedBody}&signature=${sig}`, { 'X-Forwarded-For': '41.74.179.194' }); ok('spoofed X-Forwarded-For cannot bypass the source check', nr.status === 400, nr.status)
+nr = await notify(`${forgedBody}&signature=deadbeef`); ok('notification with a bad signature is rejected', nr.status === 400, nr.status)
+nr = await notify('garbage'); ok('malformed notification is rejected', nr.status === 400, nr.status)
+nr = await fetch(BASE + '/api/payfast/notify'); ok('notification endpoint is POST-only', nr.status === 405, nr.status)
+r = await call(`/api/invoices/${iid}`, { token: admin }); ok('rejected notifications did not change the invoice', r.json?.status === 'Unpaid', r.json?.status)
+r = await call('/api/payments?where[provider][equals]=PayFast', { token: admin }); ok('rejected notifications created no payment', (r.json?.docs?.length ?? 0) === 0, r.text.slice(0, 100))
 
 // --- logout
 r = await call('/api/app/auth', { method: 'POST', body: { action: 'logout' } }); ok('logout endpoint works', r.status === 200)

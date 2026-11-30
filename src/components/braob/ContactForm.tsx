@@ -59,7 +59,11 @@ export default function ContactForm() {
           </label>
           <label className="consent">
             <input type="checkbox" required name="consent" />I agree that BRAOB may store my contact
-            details and message to respond to this enquiry.
+            details and message to respond to this enquiry, as described in the{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer">
+              Privacy Policy
+            </a>
+            .
           </label>
           {error && (
             <p role="alert" className="notice">

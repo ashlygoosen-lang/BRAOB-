@@ -1,7 +1,10 @@
 'use server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { randomUUID } from 'node:crypto'
 import { appAuth } from '@/lib/app-auth'
+import { buildCheckout, getPayFastConfig, toCents } from '@/lib/payfast'
+import { paidCentsFor } from '@/lib/payfast-db'
 // Record ids are numbers on Postgres; ids coming back from the client may be either.
 const string = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 export async function submitEnquiry(input: Record<string, unknown>) {
@@ -95,6 +98,47 @@ export async function workspace() {
       telephone: user.telephone,
     },
     records,
+    pay: { enabled: getPayFastConfig().enabled, sandbox: getPayFastConfig().sandbox },
+  }
+}
+
+/**
+ * Starts an online (PayFast) payment for one of the signed-in customer's invoices.
+ * The amount is always taken from our database (the invoice balance), never from the browser.
+ */
+export async function startInvoicePayment(invoiceId: unknown) {
+  try {
+    const user = await appAuth.currentUser()
+    if (!user) return { error: 'Please sign in to pay an invoice.' }
+    if (user.role !== 'customer') return { error: 'Only customer accounts can pay invoices.' }
+    const pf = getPayFastConfig()
+    if (!pf.enabled)
+      return { error: 'Online payment is not available right now. Please pay by EFT or contact BRAOB.' }
+    const id = typeof invoiceId === 'number' ? invoiceId : Number(invoiceId)
+    if (!Number.isSafeInteger(id) || id <= 0) return { error: 'Invoice not found.' }
+    const payload = await getPayload({ config })
+    // overrideAccess:false → throws unless this invoice belongs to the signed-in customer.
+    const invoice = await payload
+      .findByID({ collection: 'invoices', id, overrideAccess: false, user, depth: 0 })
+      .catch(() => null)
+    if (!invoice) return { error: 'Invoice not found.' }
+    const owingCents = toCents(invoice.amount) - (await paidCentsFor(invoice.id))
+    if (invoice.status === 'Paid' || owingCents <= 0) return { error: 'This invoice has already been paid.' }
+    const checkout = buildCheckout({
+      config: pf,
+      siteUrl: process.env.NEXT_PUBLIC_SITE_URL!,
+      paymentRef: `${invoice.reference ?? invoice.id}-${randomUUID().slice(0, 8)}`,
+      amountCents: owingCents,
+      itemName: `BRAOB invoice ${invoice.reference ?? invoice.id}`,
+      itemDescription: String(invoice.title ?? '').slice(0, 255),
+      invoiceId: invoice.id,
+      invoiceReference: String(invoice.reference ?? ''),
+      customerName: user.name || 'Customer',
+      customerEmail: user.email,
+    })
+    return { ok: true as const, checkout }
+  } catch {
+    return { error: 'Unable to start the payment. Please try again or contact BRAOB.' }
   }
 }
 export async function saveRecord(input: Record<string, unknown>) {

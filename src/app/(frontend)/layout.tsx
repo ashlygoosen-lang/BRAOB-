@@ -3,6 +3,9 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { BodyCustomCode, renderHeadCustomCode } from '@/lib/make-custom-code'
 import { makeSiteSettings, sanitizeHtmlAttribute } from '@/lib/make-site-settings'
+// Fonts are self-hosted (no requests to Google from visitors' browsers).
+import '@fontsource-variable/inter'
+import '@fontsource-variable/manrope'
 import './styles.css'
 
 const defaultTitle = 'BRAOB | Property Solutions'

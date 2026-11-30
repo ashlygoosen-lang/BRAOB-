@@ -322,6 +322,7 @@ export interface User {
   id: number;
   name: string;
   telephone?: string | null;
+  termsAcceptedAt?: string | null;
   role?: ('customer' | 'employee') | null;
   createdBy?:
     | ({
@@ -749,6 +750,9 @@ export interface Payment {
   amount: number;
   date: string;
   method?: string | null;
+  provider?: string | null;
+  providerReference?: string | null;
+  merchantReference?: string | null;
   createdBy?:
     | ({
         relationTo: 'admins';
@@ -1122,6 +1126,7 @@ export interface TagsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   telephone?: T;
+  termsAcceptedAt?: T;
   role?: T;
   createdBy?: T;
   updatedBy?: T;
@@ -1289,6 +1294,9 @@ export interface PaymentsSelect<T extends boolean = true> {
   amount?: T;
   date?: T;
   method?: T;
+  provider?: T;
+  providerReference?: T;
+  merchantReference?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;

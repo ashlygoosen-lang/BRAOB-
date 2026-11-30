@@ -284,7 +284,11 @@ export default function Quote({ go }: { go: (page: string) => void }) {
                 </div>
                 <label className="consent">
                   <input type="checkbox" required /> I agree that BRAOB may store my details and
-                  contact me regarding this enquiry.
+                  contact me regarding this enquiry, as described in the{' '}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                    Privacy Policy
+                  </a>
+                  .
                 </label>
               </div>
             )}

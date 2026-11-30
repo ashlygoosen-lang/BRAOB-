@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { workspace, saveRecord, uploadDocument } from '@/app/(frontend)/actions'
+import { workspace, saveRecord, uploadDocument, startInvoicePayment } from '@/app/(frontend)/actions'
 import { Icon, Logo } from './Icons'
 type Doc = {
   id: string | number
@@ -48,14 +48,64 @@ export default function Portal({ go }: { go: (page: string) => void }) {
   const [modal, setModal] = useState<Doc | null>(null)
   const [creating, setCreating] = useState(false)
   const [drawer, setDrawer] = useState(false)
+  const [pay, setPay] = useState<{ enabled: boolean; sandbox: boolean } | null>(null)
   const refresh = async () => {
     const result = await workspace()
     setUser(result.user as Account | null)
+    setPay(('pay' in result && result.pay) || null)
     setRecords(
       Object.fromEntries(result.records.map((r) => [r.collection, r.docs as unknown as Doc[]])),
     )
     setLoading(false)
   }
+  // Returning from PayFast: show the outcome, and re-check the invoice for a few seconds because
+  // PayFast confirms the payment to our server in the background.
+  useEffect(() => {
+    const outcome = new URLSearchParams(window.location.search).get('payment')
+    if (!outcome) return
+    window.history.replaceState(null, '', '/portal')
+    if (outcome === 'cancelled') {
+      setNotice('Payment cancelled. No money was taken. You can pay again at any time.')
+      return
+    }
+    setNotice(
+      'Thank you. PayFast is confirming your payment. Your invoice will show as paid as soon as the confirmation arrives, which normally takes a few moments.',
+    )
+    let tries = 0
+    const timer = setInterval(() => {
+      tries += 1
+      refresh().catch(() => undefined)
+      if (tries >= 8) clearInterval(timer)
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [])
+  const payNow = (invoiceId: Doc['id']) =>
+    start(async () => {
+      setError('')
+      try {
+        const result = await startInvoicePayment(invoiceId)
+        const checkout = 'checkout' in result ? result.checkout : undefined
+        if (!checkout) {
+          setError(('error' in result && result.error) || 'Unable to start the payment.')
+          return
+        }
+        // Hand over to PayFast's secure payment page with a signed form.
+        const form = document.createElement('form')
+        form.method = 'POST'
+        form.action = checkout.action
+        for (const f of checkout.fields) {
+          const input = document.createElement('input')
+          input.type = 'hidden'
+          input.name = f.name
+          input.value = f.value
+          form.appendChild(input)
+        }
+        document.body.appendChild(form)
+        form.submit()
+      } catch {
+        setError('Unable to start the payment. Please try again or contact BRAOB.')
+      }
+    })
   useEffect(() => {
     refresh().catch(() => {
       setError('Unable to load your workspace. Please try again.')
@@ -146,6 +196,7 @@ export default function Portal({ go }: { go: (page: string) => void }) {
                       email: f.get('email'),
                       password: f.get('password'),
                       name: f.get('name'),
+                      acceptTerms: signup ? f.get('acceptTerms') === 'on' : undefined,
                     }),
                   })
                   const result = await response.json()
@@ -183,6 +234,19 @@ export default function Portal({ go }: { go: (page: string) => void }) {
               />
               <small>At least 10 characters.</small>
             </label>
+            {signup && (
+              <label className="consent">
+                <input type="checkbox" name="acceptTerms" required /> I have read and agree to the{' '}
+                <a href="/terms" target="_blank" rel="noopener noreferrer">
+                  Terms of Use
+                </a>{' '}
+                and{' '}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </a>
+                .
+              </label>
+            )}
             {error && (
               <p role="alert" className="notice">
                 {error}
@@ -704,6 +768,28 @@ export default function Portal({ go }: { go: (page: string) => void }) {
                   Save progress
                 </button>
               </form>
+            )}
+            {collection === 'invoices' && user?.role === 'customer' && modal.status !== 'Paid' && (
+              <div className="pay-box">
+                {pay?.enabled ? (
+                  <>
+                    <button className="btn" disabled={pending} onClick={() => payNow(modal.id)}>
+                      {pending ? 'Please wait…' : 'Pay securely online with PayFast'}
+                      <Icon name="arrow" />
+                    </button>
+                    <small>
+                      You will be taken to PayFast’s secure payment page to review and pay the amount.
+                      BRAOB never sees or stores your card details. Cancelling there takes no money.
+                      {pay.sandbox && ' TEST MODE: no real money is taken.'}
+                    </small>
+                  </>
+                ) : (
+                  <small>
+                    Online payment is not available at the moment. Please pay by EFT using the invoice
+                    number as your reference, or contact BRAOB.
+                  </small>
+                )}
+              </div>
             )}
             {['quotations', 'invoices'].includes(collection) && (
               <button className="text-link mt-6" onClick={() => window.print()}>

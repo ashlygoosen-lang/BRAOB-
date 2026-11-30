@@ -116,6 +116,8 @@ export const Users: CollectionConfig = {
   fields: [
     text('name', true),
     text('telephone'),
+    // Evidence of when the customer accepted the Terms of Use and Privacy Policy at sign-up.
+    { name: 'termsAcceptedAt', type: 'date', access: managed },
     {
       name: 'role',
       type: 'select',
@@ -276,6 +278,10 @@ export const Payments = owned('payments', [
   { name: 'amount', type: 'number', min: 0, required: true },
   { name: 'date', type: 'date', required: true },
   text('method'),
+  // Set automatically for online payments (PayFast); empty for payments recorded by staff.
+  text('provider'),
+  { name: 'providerReference', type: 'text', unique: true, index: true, maxLength: 300 },
+  text('merchantReference'),
 ])
 export const Messages = owned(
   'messages',
